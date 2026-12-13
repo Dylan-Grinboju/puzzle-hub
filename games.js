@@ -18,6 +18,7 @@ window.GAMES = [
 
   // ---- Geography ----
   { id: "farflung", name: "Farflung", url: "https://farflung.game/", cat: "Geography", icon: "🗺️", desc: "The daily map quiz." },
+  { id: "dailygeo-draw", name: "DailyGeo Draw", url: "https://dailygeo.live/en/mode/draw", cat: "Geography", icon: "✏️", desc: "Draw today's country outline from memory, scored out of 100." },
 
   // ---- Luck ----
   { id: "rngdle", name: "RNGdle", url: "https://www.rngdle.com/", cat: "Luck", icon: "🎰", desc: "Roll a random number, scored by how rare it is." },
