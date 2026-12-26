@@ -19,6 +19,7 @@
   </header>
   <p class="subtitle">All your daily guessing games in one place. Pick one, or let fate decide.</p>
 
+  <p id="storageNotice" role="status" hidden>Changes won't be saved when you leave this page.</p>
   <div class="toolbar">
     <input id="search" class="search" type="search" placeholder="Search games…  (press / to focus)" autocomplete="off">
     <label class="toggle"><input type="checkbox" id="hidePlayed"> Hide played</label>
@@ -66,12 +67,13 @@
   const $ = sel => document.querySelector(sel);
   const ui = { cat: "", q: "", hidePlayed: false, favOnly: false };
 
-  const prefs = JSON.parse(localStorage.getItem("daily-puzzles:ui") || "{}");
+  const prefs = Store.prefs;
   Object.assign(ui, { cat: prefs.cat || "", hidePlayed: !!prefs.hidePlayed, favOnly: !!prefs.favOnly });
   $("#hidePlayed").checked = ui.hidePlayed;
   $("#favOnly").checked = ui.favOnly;
-  const savePrefs = () => localStorage.setItem("daily-puzzles:ui",
-    JSON.stringify({ cat: ui.cat, hidePlayed: ui.hidePlayed, favOnly: ui.favOnly }));
+  function savePrefs() {
+    Store.prefs = { cat: ui.cat, hidePlayed: ui.hidePlayed, favOnly: ui.favOnly };
+  }
 
   const host = url => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return url; } };
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -106,6 +108,7 @@
   }
 
   function render() {
+    $("#storageNotice").hidden = !Store.hasUnsavedChanges;
     const s = Store.get();
     const all = Store.allGames();
     renderChips(all);

@@ -3,6 +3,26 @@
 
 (function () {
   const KEY = "daily-puzzles:v1";
+  const UI_KEY = "daily-puzzles:ui";
+  const AUTO_KEY = "daily-puzzles:auto-open";
+
+  // Storage can be blocked even on reads, or full on writes. Keep unsaved
+  // changes on this page without interrupting the game launch.
+  const unsaved = new Map();
+  function load(key) {
+    try { return JSON.parse(unsaved.get(key) ?? localStorage.getItem(key)); }
+    catch { return null; }
+  }
+
+  function save(key, value) {
+    const data = JSON.stringify(value);
+    try {
+      localStorage.setItem(key, data);
+      unsaved.delete(key);
+    } catch {
+      unsaved.set(key, data);
+    }
+  }
 
   function todayKey() {
     const d = new Date();
@@ -10,8 +30,7 @@
   }
 
   function read() {
-    let s;
-    try { s = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { s = {}; }
+    const s = load(KEY) || {};
     s.favorites ||= [];
     s.custom ||= [];
     s.hidden ||= [];
@@ -20,7 +39,7 @@
     return s;
   }
 
-  function write(s) { localStorage.setItem(KEY, JSON.stringify(s)); }
+  function write(s) { save(KEY, s); }
 
   function toggle(list, id) {
     const s = read();
@@ -32,6 +51,11 @@
 
   window.Store = {
     get: read,
+    get hasUnsavedChanges() { return unsaved.size > 0; },
+    get prefs() { return load(UI_KEY) || {}; },
+    set prefs(value) { save(UI_KEY, value); },
+    get autoOpen() { return load(AUTO_KEY) !== 0; },
+    set autoOpen(enabled) { save(AUTO_KEY, enabled ? 1 : 0); },
     allGames() {
       const s = read();
       return [...window.GAMES, ...s.custom.map(g => ({ ...g, custom: true }))]
